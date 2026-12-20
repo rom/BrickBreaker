@@ -1,0 +1,109 @@
+# SELinux policy module for the BrickBreaker game server.
+# Build & install: sudo deploy/selinux/build.sh [PORT...]   (needs selinux-policy-devel)
+#
+# The server runs in its own domain, brickbreaker_t, entered from init
+# (systemd) when it executes /usr/local/bin/brickbreaker. It may:
+#   * bind its own TCP port(s) (brickbreaker_port_t, plus http_port_t for 80/443)
+#     and accept connections; it may NOT connect anywhere;
+#   * read its configuration and TLS files (brickbreaker_etc_t, brickbreaker_cert_t);
+#   * create, write, rename and delete files in its state directory
+#     (brickbreaker_var_lib_t: /var/lib/brickbreaker, highscores.json);
+#   * read the ACME webroot (brickbreaker_acme_t) when used;
+# and nothing else: no execution of other programs, no access to home
+# directories, other services' data or the network outside its listener.
+policy_module(brickbreaker, 1.0.0)
+
+########################################
+# Declarations
+########################################
+
+type brickbreaker_t;
+type brickbreaker_exec_t;
+init_daemon_domain(brickbreaker_t, brickbreaker_exec_t)
+
+type brickbreaker_etc_t;
+files_config_file(brickbreaker_etc_t)
+
+type brickbreaker_cert_t;
+files_type(brickbreaker_cert_t)
+
+type brickbreaker_var_lib_t;
+files_type(brickbreaker_var_lib_t)
+
+type brickbreaker_acme_t;
+files_type(brickbreaker_acme_t)
+
+# Label the game port(s):  semanage port -a -t brickbreaker_port_t -p tcp 8080
+type brickbreaker_port_t;
+corenet_port(brickbreaker_port_t)
+
+type brickbreaker_unit_file_t;
+systemd_unit_file(brickbreaker_unit_file_t)
+
+########################################
+# Local policy
+########################################
+
+# process: signals to itself (Go runtime preemption), its own limits;
+# capabilities only for binding ports < 1024 (dropped right after binding)
+allow brickbreaker_t self:process { signal_perms getsched setrlimit getcap setcap };
+allow brickbreaker_t self:capability { net_bind_service setpcap };
+dontaudit brickbreaker_t self:capability { dac_override dac_read_search sys_resource };
+allow brickbreaker_t self:fifo_file rw_fifo_file_perms;
+allow brickbreaker_t self:unix_dgram_socket create_socket_perms;
+# map its own (static) binary
+allow brickbreaker_t brickbreaker_exec_t:file { map read getattr open execute };
+
+# network: listen and accept only
+allow brickbreaker_t self:tcp_socket { create_stream_socket_perms };
+corenet_tcp_bind_generic_node(brickbreaker_t)
+allow brickbreaker_t brickbreaker_port_t:tcp_socket name_bind;
+corenet_tcp_bind_http_port(brickbreaker_t)
+corenet_sendrecv_all_client_packets(brickbreaker_t)
+
+# configuration, certificates, ACME challenges: read only
+read_files_pattern(brickbreaker_t, brickbreaker_etc_t, brickbreaker_etc_t)
+list_dirs_pattern(brickbreaker_t, brickbreaker_etc_t, brickbreaker_etc_t)
+read_files_pattern(brickbreaker_t, brickbreaker_cert_t, brickbreaker_cert_t)
+read_lnk_files_pattern(brickbreaker_t, brickbreaker_cert_t, brickbreaker_cert_t)
+list_dirs_pattern(brickbreaker_t, brickbreaker_cert_t, brickbreaker_cert_t)
+read_files_pattern(brickbreaker_t, brickbreaker_acme_t, brickbreaker_acme_t)
+list_dirs_pattern(brickbreaker_t, brickbreaker_acme_t, brickbreaker_acme_t)
+
+# state: highscores.json and its temporary files (atomic rename)
+manage_files_pattern(brickbreaker_t, brickbreaker_var_lib_t, brickbreaker_var_lib_t)
+manage_dirs_pattern(brickbreaker_t, brickbreaker_var_lib_t, brickbreaker_var_lib_t)
+files_var_lib_filetrans(brickbreaker_t, brickbreaker_var_lib_t, { dir file })
+files_search_var_lib(brickbreaker_t)
+
+# what the Go runtime and standard library read
+kernel_read_system_state(brickbreaker_t)
+kernel_read_kernel_sysctls(brickbreaker_t)
+kernel_read_net_sysctls(brickbreaker_t)
+dev_read_sysfs(brickbreaker_t)
+dev_read_urand(brickbreaker_t)
+dev_rw_null(brickbreaker_t)
+files_read_etc_files(brickbreaker_t)
+files_search_etc(brickbreaker_t)
+miscfiles_read_localization(brickbreaker_t)
+fs_getattr_all_fs(brickbreaker_t)
+logging_send_syslog_msg(brickbreaker_t)
+
+optional_policy(`
+	# certificates used in place from /etc/letsencrypt or /etc/pki
+	miscfiles_read_generic_certs(brickbreaker_t)
+')
+
+# Let's Encrypt certificates kept under /etc/letsencrypt (cert_t)
+optional_policy(`
+	gen_require(`
+		type cert_t;
+	')
+	read_files_pattern(brickbreaker_t, cert_t, cert_t)
+	read_lnk_files_pattern(brickbreaker_t, cert_t, cert_t)
+	list_dirs_pattern(brickbreaker_t, cert_t, cert_t)
+')
+
+# Deliberately absent: execute permissions on anything but the binary
+# (no shell, no helpers), name_connect on any port (no outbound
+# connections), access to user_home_t, other daemons' data or /tmp.

@@ -1,0 +1,11 @@
+{
+  "name": "BrickBreaker",
+  "short_name": "BrickBreaker",
+  "description": "A quirky brick-breaking arcade game starring animals who act like people.",
+  "start_url": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#0b0618",
+  "theme_color": "#120a24",
+  "icons": [{ "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

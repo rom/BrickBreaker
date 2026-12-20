@@ -1,0 +1,14 @@
+# Reloads BrickBreaker when its TLS certificate changes (e.g. after a Let's
+# Encrypt renewal or scripts/gen-selfsigned.sh). The server re-reads the
+# certificate on SIGHUP without dropping connections.
+# Enable with:  systemctl enable --now brickbreaker-certs-reload.path
+[Unit]
+Description=Watch the BrickBreaker TLS certificate for changes
+
+[Path]
+PathChanged=/etc/brickbreaker/tls/fullchain.pem
+PathChanged=/etc/brickbreaker/tls/privkey.pem
+Unit=brickbreaker-certs-reload.service
+
+[Install]
+WantedBy=multi-user.target

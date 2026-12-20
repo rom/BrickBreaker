@@ -1,0 +1,10 @@
+# Started by brickbreaker-certs-reload.path; sends SIGHUP via ExecReload.
+[Unit]
+Description=Reload the BrickBreaker TLS certificate
+After=brickbreaker.service
+
+[Service]
+Type=oneshot
+# Wait for both files of a renewal to be in place.
+ExecStartPre=/bin/sleep 2
+ExecStart=/bin/systemctl try-reload-or-restart brickbreaker.service

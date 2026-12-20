@@ -1,0 +1,137 @@
+{
+  "id": "brickbreaker",
+  "title": "BrickBreaker",
+  "tagline": "Smash every brick, beat every boss",
+  "description": "Arkanoid-style brick breaking in eight variants (Arkanoid, Classic, Progressive, Cavity, Double, Time Attack, Zen and Survival) across 40 levels with a boss every tenth level and a megaboss at level 40. Seven scenes, capsules, lasers and animal heroes riding the paddle, in 2D or 3D. Six difficulties from Super Easy to Insane, XP, stamina and strength.",
+  "genre": "Arcade",
+  "released": "2026-12-20",
+  "color": "#ff3d7f",
+  "cover": "brickbreaker.jpg",
+  "players": "1",
+  "tags": [
+    "breakout",
+    "8 variants",
+    "40 levels",
+    "bosses",
+    "2D/3D",
+    "6 difficulties",
+    "gamepad"
+  ],
+  "command": "brickbreaker",
+  "args": [
+    "-addr",
+    "{address}",
+    "-port",
+    "{port}",
+    "-data-dir",
+    "{data}",
+    "-trust-proxy=true"
+  ],
+  "healthPath": "/api/health",
+  "nativeGamepad": true,
+  "highScores": {
+    "paths": [
+      "/api/highscores?variant=all&difficulty=all"
+    ],
+    "list": "entries",
+    "name": "name",
+    "score": "score",
+    "date": "date",
+    "detail": "variant",
+    "submitPath": "/api/highscores"
+  },
+  "controls": [
+    {
+      "keys": "Left / Right, A / D, mouse or touch",
+      "action": "Move the paddle"
+    },
+    {
+      "keys": "Space",
+      "action": "Launch the ball / fire the laser"
+    },
+    {
+      "keys": "P / Esc",
+      "action": "Pause"
+    },
+    {
+      "keys": "V",
+      "action": "Toggle 2D / 3D view"
+    },
+    {
+      "keys": "M",
+      "action": "Mute"
+    },
+    {
+      "keys": "F",
+      "action": "Fullscreen"
+    },
+    {
+      "keys": "H",
+      "action": "Help"
+    }
+  ],
+  "keys": {
+    "left": "ArrowLeft",
+    "right": "ArrowRight",
+    "up": "ArrowUp",
+    "down": "ArrowDown",
+    "a": "Space",
+    "b": "KeyV",
+    "start": "Enter",
+    "select": "Escape"
+  },
+  "source": {
+    "repo": "https://github.com/rom/BrickBreaker",
+    "build": "make build",
+    "install": [
+      "bin/brickbreaker:brickbreaker"
+    ]
+  },
+  "translations": {
+    "sv": {
+      "tagline": "Krossa varje tegelsten, besegra varje boss",
+      "description": "Tegelkrossare i Arkanoid-stil i åtta varianter (Arkanoid, Klassisk, Progressiv, Kavitet, Dubbel, Tidsjakt, Zen och Överlevnad) genom 40 nivåer med en boss var tionde nivå och en megaboss på nivå 40. Sju miljöer, kapslar, laser och djurhjältar som rider på racketen, i 2D eller 3D. Sex svårighetsgrader från Superlätt till Galen, XP, uthållighet och styrka.",
+      "genre": "Arkad",
+      "players": "1",
+      "tags": [
+        "tegelkrossare",
+        "8 varianter",
+        "40 nivåer",
+        "bossar",
+        "2D/3D",
+        "6 svårighetsgrader",
+        "handkontroll"
+      ],
+      "controls": [
+        {
+          "keys": "Vänster / Höger, A / D, mus eller pek",
+          "action": "Flytta racketen"
+        },
+        {
+          "keys": "Mellanslag",
+          "action": "Skjut iväg bollen / avfyra lasern"
+        },
+        {
+          "keys": "P / Esc",
+          "action": "Paus"
+        },
+        {
+          "keys": "V",
+          "action": "Växla 2D- / 3D-vy"
+        },
+        {
+          "keys": "M",
+          "action": "Ljud av/på"
+        },
+        {
+          "keys": "F",
+          "action": "Helskärm"
+        },
+        {
+          "keys": "H",
+          "action": "Hjälp"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,49 @@
+## <summary>BrickBreaker browser game server.</summary>
+
+########################################
+## <summary>
+##	Read the BrickBreaker configuration.
+## </summary>
+## <param name="domain">
+##	<summary>Domain allowed access.</summary>
+## </param>
+#
+interface(`brickbreaker_read_config',`
+	gen_require(`
+		type brickbreaker_etc_t;
+	')
+	files_search_etc($1)
+	read_files_pattern($1, brickbreaker_etc_t, brickbreaker_etc_t)
+')
+
+########################################
+## <summary>
+##	Install renewed TLS certificates for BrickBreaker
+##	(e.g. from a certbot deploy hook domain).
+## </summary>
+## <param name="domain">
+##	<summary>Domain allowed access.</summary>
+## </param>
+#
+interface(`brickbreaker_manage_certs',`
+	gen_require(`
+		type brickbreaker_cert_t;
+	')
+	manage_files_pattern($1, brickbreaker_cert_t, brickbreaker_cert_t)
+')
+
+########################################
+## <summary>
+##	Read the BrickBreaker high scores (backups, monitoring).
+## </summary>
+## <param name="domain">
+##	<summary>Domain allowed access.</summary>
+## </param>
+#
+interface(`brickbreaker_read_state',`
+	gen_require(`
+		type brickbreaker_var_lib_t;
+	')
+	files_search_var_lib($1)
+	read_files_pattern($1, brickbreaker_var_lib_t, brickbreaker_var_lib_t)
+')

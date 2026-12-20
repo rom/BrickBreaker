@@ -1,0 +1,69 @@
+# AppArmor profile for the BrickBreaker game server (Debian/Ubuntu/SUSE).
+# Install:  sudo install -m 0644 deploy/apparmor/usr.local.bin.brickbreaker /etc/apparmor.d/
+#           sudo apparmor_parser -r /etc/apparmor.d/usr.local.bin.brickbreaker
+# Check:    sudo aa-status | grep brickbreaker
+# Debug:    journalctl -k | grep 'apparmor="DENIED"'   (or set flags=(complain))
+#
+# The server may listen on TCP, read its configuration, certificates and
+# (optional) ACME webroot, and read/write its state directory. It cannot
+# execute anything, ptrace, mount or reach other files.
+abi <abi/3.0>,
+include <tunables/global>
+
+profile brickbreaker /usr/local/bin/brickbreaker flags=(enforce) {
+  include <abstractions/base>
+
+  # only needed while binding a port below 1024; dropped right after
+  capability net_bind_service,
+  capability setpcap,
+
+  network inet stream,
+  network inet6 stream,
+  network unix dgram,
+  signal (receive) peer=unconfined,
+  signal (send, receive) peer=brickbreaker,
+
+  /usr/local/bin/brickbreaker mr,
+
+  # configuration and TLS (renewed certificates are replaced in place)
+  /etc/brickbreaker/ r,
+  /etc/brickbreaker/** r,
+  /etc/letsencrypt/live/ r,
+  /etc/letsencrypt/live/** r,
+  /etc/letsencrypt/archive/ r,
+  /etc/letsencrypt/archive/** r,
+  # front-end served from disk (-static)
+  /usr/local/share/brickbreaker/web/ r,
+  /usr/local/share/brickbreaker/web/** r,
+  /var/www/brickbreaker-acme/ r,
+  /var/www/brickbreaker-acme/** r,
+
+  # state: highscores.json and its temporary files (atomic rename)
+  owner /var/lib/brickbreaker/ rw,
+  owner /var/lib/brickbreaker/** rwk,
+  owner /var/lib/private/brickbreaker/ rw,
+  owner /var/lib/private/brickbreaker/** rwk,
+
+  # Go runtime and standard library
+  /etc/localtime r,
+  /usr/share/zoneinfo/** r,
+  /etc/mime.types r,
+  /etc/apache2/mime.types r,
+  /etc/apache/mime.types r,
+  /etc/httpd/conf/mime.types r,
+  /dev/null rw,
+  /proc/sys/net/core/somaxconn r,
+  /sys/kernel/mm/transparent_hugepage/hpage_pmd_size r,
+  owner @{PROC}/@{pid}/** r,
+
+  deny /bin/** x,
+  deny /usr/bin/** x,
+  deny /usr/sbin/** x,
+  deny @{HOME}/** rwx,
+  deny ptrace,
+  deny mount,
+  deny /proc/sys/kernel/** w,
+
+  # Site-specific additions (e.g. a different data or static directory):
+  include if exists <local/usr.local.bin.brickbreaker>
+}

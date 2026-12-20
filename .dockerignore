@@ -1,0 +1,16 @@
+# Keep the build context small and free of secrets.
+.git
+.github
+bin
+dist
+data
+tls
+*.pem
+*.key
+web/node_modules
+web/dist
+docs/*.png
+docs/*.jpg
+**/*.test
+.idea
+.vscode

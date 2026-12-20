@@ -1,0 +1,23 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>BrickBreaker – 3D renderer harness</title>
+    <style>
+      html, body { margin: 0; background: #000; overflow: hidden; }
+      #host { position: absolute; inset: 0; }
+      canvas { display: block; }
+    </style>
+  </head>
+  <body>
+    <!--
+      ?level=40&scene=jungle&q=high&w=1920&h=1080   real Game in demo mode (autopilot) on the 3D renderer
+      &show=1      replace the wall with every brick kind + inject capsules, enemies, particles
+      &sim=4       simulate this many seconds before the first frame
+      &still=1     render one frame and stop (for screenshots)
+      &hero=pip&theme=neon
+    -->
+    <div id="host"></div>
+    <script type="module" src="./r3d.ts"></script>
+  </body>
+</html>

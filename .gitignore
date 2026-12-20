@@ -1,0 +1,25 @@
+# build output
+/bin/
+/dist/
+/web/dist/*
+!/web/dist/.gitkeep
+/web/node_modules/
+*.test
+*.out
+coverage/
+
+# runtime data and local certificates (never commit keys)
+/data/
+/tls/
+*.pem
+*.key
+
+# SELinux build artefacts
+/deploy/selinux/*.pp
+/deploy/selinux/tmp/
+
+# editors / OS
+.DS_Store
+.idea/
+.vscode/
+*.swp

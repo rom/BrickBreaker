@@ -1,0 +1,48 @@
+# docker compose up -d --build
+# Then open http://localhost:8080/. For public hosting put a TLS reverse proxy
+# in front (deploy/nginx/brickbreaker.conf) and set BRICKBREAKER_TRUST_PROXY
+# plus BRICKBREAKER_TRUSTED_PROXIES, or mount certificates (see below).
+name: brickbreaker
+
+services:
+  brickbreaker:
+    build:
+      context: .
+      args:
+        VERSION: compose
+    image: brickbreaker:latest
+    restart: unless-stopped
+    ports:
+      - "8080:8080"              # "127.0.0.1:8080:8080" when a proxy on this host fronts it
+    environment:
+      BRICKBREAKER_LOG_FORMAT: json
+      # BRICKBREAKER_DEFAULT_LANGUAGE: sv
+      # BRICKBREAKER_TRUST_PROXY: "true"
+      # BRICKBREAKER_TRUSTED_PROXIES: "172.16.0.0/12"
+      # TLS directly in the container (certificates mounted read-only below):
+      # BRICKBREAKER_TLS_CERT: /tls/fullchain.pem
+      # BRICKBREAKER_TLS_KEY: /tls/privkey.pem
+    volumes:
+      - brickbreaker-data:/data  # highscores.json
+      # - ./tls:/tls:ro
+    # --- hardening -------------------------------------------------------------
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:size=8m,mode=1777
+    pids_limit: 256
+    mem_limit: 256m
+    cpus: 2
+    ulimits:
+      nofile: { soft: 4096, hard: 4096 }
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/brickbreaker", "-healthcheck"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+
+volumes:
+  brickbreaker-data:

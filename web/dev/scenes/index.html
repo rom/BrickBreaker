@@ -1,0 +1,21 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>BrickBreaker – scene harness</title>
+    <style>
+      html, body { margin: 0; background: #111; color: #ddd; font: 13px system-ui; overflow: hidden; }
+      canvas { display: block; }
+      #grid { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px; overflow: auto; height: 100vh; box-sizing: border-box; }
+      #grid figure { margin: 0; }
+    </style>
+  </head>
+  <body>
+    <!--
+      ?scene=arcade&w=1920&h=1080&t=3&energy=0&q=high&field=1   one scene at an exact css size
+      ?grid=1                                                    all scenes at 16:9, 9:16 and 4K (scaled down)
+      ?anim=1                                                    animate (otherwise a single frame at t)
+    -->
+    <script type="module" src="./scenes.ts"></script>
+  </body>
+</html>

@@ -127,9 +127,7 @@ export function SettingsPanel(props: { settings: Settings; onChange: (s: Setting
         {tab === 'general' && (
           <div class="settings-grid">
             <label>{t('settings.language')}</label>
-            <div class="row">
-              <LangFlags lang={s.lang} onLang={(l: Lang) => set({ lang: l })} />
-            </div>
+            <LangFlags lang={s.lang} onLang={(l: Lang) => set({ lang: l })} />
             <label>{t('settings.difficulty')}</label>
             <select value={s.difficulty} onChange={(e) => set({ difficulty: (e.target as HTMLSelectElement).value as Settings['difficulty'] })}>
               {DIFFICULTIES.map((d) => (

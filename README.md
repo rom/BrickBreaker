@@ -53,7 +53,7 @@ single hardened Go binary serves it, and it fits straight into
   with tempo and layers that react to the action, special boss, megaboss,
   victory and game-over themes, and 35 sound effects. Everything is
   generated in the browser, so there are no audio files.
-- **English and Swedish:** pick a flag on the title screen or in Settings.
+- **English and Swedish:** pick a flag in the top right corner or in Settings.
 - **Top 10:** a high-score list kept by the server, with a local fallback.
 - **Demo mode:** it starts after idling on the title screen, or with
   `?demo=1`.

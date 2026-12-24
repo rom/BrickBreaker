@@ -2,7 +2,7 @@
 //
 // Everything is drawn with Canvas 2D – no image files. Each scene is split in
 // four layers:
-//   back  – static, pre-rendered once per (scene, size, quality) to an offscreen canvas
+//   back  – static, pre-rendered once per (language, scene, size, quality) to an offscreen canvas
 //   mid   – animated parts drawn every frame (screens, wheels, waves, critters…)
 //   front – static foreground overlay (big leaves, railings, vignette), cached too
 //   top   – animated light effects on top (beams, fireflies, fireworks, mist)
@@ -12,6 +12,7 @@
 // The game draws its 5:6 playfield in the centre on top, so every scene keeps
 // its centre calm and puts the landmarks and the jokes towards the sides, the
 // top band and the bottom band (portrait phones only show top & bottom).
+import { getLang, t as t18 } from '../i18n';
 import type { CharacterId, Pose, RenderOptions, SceneId } from '../game/types';
 import { drawCharacter, drawPortrait } from './characters';
 import { computeLayout, FRAME } from './layout';
@@ -473,7 +474,8 @@ function arcadeCabinet(c: Ctx, x: number, base: number, s: number, hue: string, 
   return { ...scr, kind: 0, hue, seed: 0, dim: 1 };
 }
 
-const GAME_NAMES = ['SNACK ATTACK', 'GOOSE BUMPS', 'BANANA BLITZ', 'FURRY FURY', 'MOOSE ON THE LOOSE', 'COMET CRABS', 'HOP HOP HOORAY', 'TURBO TORTOISE', 'NEON OWLS', 'BRICK BRAWL'];
+/** Cabinet names, looked up as `sign.game.<id>` when painted. */
+const GAME_NAMES = ['snack', 'goose', 'banana', 'furry', 'moose', 'crabs', 'hop', 'turbo', 'owls', 'brawl'];
 
 /** Tiny looping mini-games on the cabinet screens (cheap rects only). */
 function drawScreen(c: Ctx, s: Screen, t: number): void {
@@ -569,7 +571,7 @@ function drawScreen(c: Ctx, s: Screen, t: number): void {
         c.fillStyle = '#ffe23d';
         c.font = `bold ${Math.max(5, Math.round(h * 0.13))}px monospace`;
         c.textAlign = 'center';
-        c.fillText('INSERT COIN', x + w / 2, y + h * 0.9, w * 0.9);
+        c.fillText(t18('sign.coin'), x + w / 2, y + h * 0.9, w * 0.9);
       }
     }
   }
@@ -729,7 +731,7 @@ const buildArcade: Builder = (b, f, L) => {
   const fstep = 96 * u;
   for (let x = fstep * 0.5 - R() * fstep * 0.3, i = 0; !L.narrow && x < w + fstep; x += fstep, i++) {
     const hue = NEON[(i * 5 + 1) % NEON.length];
-    const scr = arcadeCabinet(b, x, hy + 6 * u, fs, hue, x < w / 2 ? 1 : -1, GAME_NAMES[i % GAME_NAMES.length]);
+    const scr = arcadeCabinet(b, x, hy + 6 * u, fs, hue, x < w / 2 ? 1 : -1, t18(`sign.game.${GAME_NAMES[i % GAME_NAMES.length]}`));
     screens.push({ ...scr, kind: i, seed: R(), dim: 0.75 });
   }
   // haze over the far row
@@ -751,7 +753,7 @@ const buildArcade: Builder = (b, f, L) => {
   const signS = L.narrow ? Math.min(52 * u, L.bandH * 0.085) : 64 * u * k;
   // ARCADE sign with backing
   b.font = `bold ${signS}px ${FONT}`;
-  const word = 'ARCADE';
+  const word = t18('sign.arcade');
   const tw = b.measureText(word).width;
   rr(b, lx - tw / 2 - signS * 0.4, sY - signS * 0.85, tw + signS * 0.8, signS * 1.7, signS * 0.25);
   b.fillStyle = '#0c0718';
@@ -760,9 +762,10 @@ const buildArcade: Builder = (b, f, L) => {
   b.lineWidth = 3 * u;
   b.stroke();
   neonText(b, word, lx, sY, signS, '#ff3df0');
-  // the broken "E": prepare unlit sprite for flicker
+  // the broken last letter: prepare unlit sprite for flicker
+  const last = word.slice(-1);
   b.font = `bold ${signS}px ${FONT}`;
-  const eW = b.measureText('E').width;
+  const eW = b.measureText(last).width;
   const eX = lx + tw / 2 - eW / 2;
   const eSpr = makeCanvas(eW + signS * 0.4, signS * 1.4);
   {
@@ -774,10 +777,10 @@ const buildArcade: Builder = (b, f, L) => {
     g.textBaseline = 'middle';
     g.lineWidth = signS * 0.12;
     g.strokeStyle = '#3d2a48';
-    g.strokeText('E', eSpr.width / 2, eSpr.height / 2);
+    g.strokeText(last, eSpr.width / 2, eSpr.height / 2);
   }
   // sub sign
-  neonText(b, '★ open 25/8 ★', lx, sY + signS * 1.25, signS * 0.32, '#29e6ff');
+  neonText(b, t18('sign.open'), lx, sY + signS * 1.25, signS * 0.32, '#29e6ff');
 
   // HI-SCORE board
   const bw = (L.narrow ? Math.min(w * 0.36, 360 * u) : 330 * u * k);
@@ -794,13 +797,13 @@ const buildArcade: Builder = (b, f, L) => {
   b.shadowBlur = 14 * u;
   b.stroke();
   b.restore();
-  neonText(b, 'HI-SCORES', rx, by + bh * 0.16, bh * 0.13, '#29e6ff');
+  neonText(b, t18('sign.hiscores'), rx, by + bh * 0.16, bh * 0.13, '#29e6ff');
   const rows = [
     ['1', 'ROCCO', '999990'],
     ['2', 'PIP', '870050'],
     ['3', 'HEDDA', '666666'],
     ['4', 'OLLE', '420000'],
-    ['5', 'SNAIL', '000012'],
+    ['5', t18('sign.snail'), '000012'],
   ];
   b.font = `bold ${Math.round(bh * 0.1)}px "Courier New", monospace`;
   b.textBaseline = 'middle';
@@ -844,13 +847,13 @@ const buildArcade: Builder = (b, f, L) => {
       b.fillStyle = '#222';
       b.font = `bold ${Math.round(ns * 0.3)}px ${FONT}`;
       b.textAlign = 'center';
-      b.fillText('NO SKATEBOARDS', nx, ny + ns * 1.15);
+      b.fillText(t18('sign.noSkateboards'), nx, ny + ns * 1.15, ns * 3);
       b.fillStyle = '#b02';
       b.font = `italic ${Math.round(ns * 0.2)}px ${FONT}`;
       b.save();
       b.translate(nx + ns * 1.1, ny - ns * 0.95);
       b.rotate(0.25);
-      b.fillText('(sorry Rocco)', 0, 0);
+      b.fillText(t18('sign.sorryRocco'), 0, 0);
       b.restore();
     }
   }
@@ -881,7 +884,7 @@ const buildArcade: Builder = (b, f, L) => {
     if (sl.idx === 1 && sl.dir === 1) {
       // dance machine
       const s = ns;
-      const sc = arcadeCabinet(b, sl.x, nb - 40 * s, s * 1.05, '#ff3df0', sl.dir, 'BOOGIE BADGERS');
+      const sc = arcadeCabinet(b, sl.x, nb - 40 * s, s * 1.05, '#ff3df0', sl.dir, t18('sign.badgers'));
       screens.push({ ...sc, kind: 4, seed: R(), dim: 1 });
       b.fillStyle = '#1a1424';
       poly(b, [sl.x - 130 * s, nb, sl.x + 130 * s, nb, sl.x + 105 * s, nb - 44 * s, sl.x - 105 * s, nb - 44 * s]);
@@ -911,7 +914,7 @@ const buildArcade: Builder = (b, f, L) => {
       b.textAlign = 'center';
       b.textBaseline = 'middle';
       b.fillStyle = '#fff6b0';
-      b.fillText('MEGA CLAW', sl.x, y0 + 26 * s);
+      b.fillText(t18('sign.megaClaw'), sl.x, y0 + 26 * s, cw - 20 * s);
       b.restore();
       // glass interior
       const gx = x0 + 10 * s;
@@ -952,7 +955,7 @@ const buildArcade: Builder = (b, f, L) => {
       circ(b, x0 + cw - 50 * s, nb - 110 * s, 9 * s);
       b.fill();
     } else {
-      const sc = arcadeCabinet(b, sl.x, nb, ns, hue, sl.dir, GAME_NAMES[(ci * 7) % GAME_NAMES.length]);
+      const sc = arcadeCabinet(b, sl.x, nb, ns, hue, sl.dir, t18(`sign.game.${GAME_NAMES[(ci * 7) % GAME_NAMES.length]}`));
       screens.push({ ...sc, kind: ci * 3 + 1, seed: R(), dim: 1 });
     }
   }
@@ -1275,7 +1278,7 @@ const buildGameRoom: Builder = (b, f, L) => {
   rr(b, gx - gs * 2.1, gy - gs * 0.75, gs * 4.2, gs * 1.5, 10 * u);
   b.fillStyle = 'rgba(20,8,4,0.85)';
   b.fill();
-  neonText(b, 'GAME ON', gx, gy, gs, '#ff5a3d');
+  neonText(b, t18('sign.gameOn'), gx, gy, gs, '#ff5a3d');
 
   // dartboard
   const dx = L.narrow ? w * 0.5 : L.side * 0.38;
@@ -1350,7 +1353,7 @@ const buildGameRoom: Builder = (b, f, L) => {
     b.font = `${Math.round(16 * u * kT)}px "Comic Sans MS", "Chalkboard SE", ${FONT}`;
     b.textAlign = 'left';
     b.textBaseline = 'middle';
-    ['FROG    180', 'DUCK      3', 'SNAIL  (still', '       aiming)'].forEach((ln, i) =>
+    [t18('sign.darts.1'), t18('sign.darts.2'), t18('sign.darts.3'), t18('sign.darts.4')].forEach((ln, i) =>
       b.fillText(ln, cbx - cbw / 2 + 16 * u * kT, cby - cbh / 2 + (28 + i * 21) * u * kT, cbw - 30 * u * kT),
     );
   }
@@ -1374,7 +1377,7 @@ const buildGameRoom: Builder = (b, f, L) => {
     b.font = `bold ${Math.round(11 * u * kT)}px ${FONT}`;
     b.textAlign = 'center';
     b.textBaseline = 'middle';
-    b.fillText('EMPLOYEE OF THE MONTH', ex1, ey1 + eH / 2 - 18 * u * kT, eW - 16 * u);
+    b.fillText(t18('sign.employee'), ex1, ey1 + eH / 2 - 18 * u * kT, eW - 16 * u);
   }
 
   const sconces: [number, number][] = L.narrow
@@ -1415,7 +1418,7 @@ const buildGameRoom: Builder = (b, f, L) => {
   b.font = `bold ${Math.round(10 * fk)}px ${FONT}`;
   b.textAlign = 'center';
   b.textBaseline = 'middle';
-  b.fillText('BIG MOUTH BASSO', fx, fy + 42 * fk);
+  b.fillText(t18('sign.basso'), fx, fy + 42 * fk, 96 * fk);
   b.fillStyle = '#d02020';
   circ(b, fx + 88 * fk, fy + 30 * fk, 7 * fk);
   b.fill();
@@ -1527,8 +1530,8 @@ const buildGameRoom: Builder = (b, f, L) => {
     [1, '#2a0a5a'],
   ]);
   b.fillRect(pbX - 84 * pk, pbY - 392 * pk, 168 * pk, 132 * pk);
-  neonText(b, 'BRICK', pbX, pbY - 360 * pk, 30 * pk, '#ffe23d');
-  neonText(b, 'WIZARD', pbX, pbY - 326 * pk, 30 * pk, '#29e6ff');
+  neonText(b, t18('sign.pinball.1'), pbX, pbY - 360 * pk, 30 * pk, '#ffe23d');
+  neonText(b, t18('sign.pinball.2'), pbX, pbY - 326 * pk, 30 * pk, '#29e6ff');
   b.fillStyle = '#000';
   b.fillRect(pbX - 70 * pk, pbY - 296 * pk, 140 * pk, 26 * pk);
   const pinLights: { x: number; y: number; col: string; i: number }[] = [];
@@ -2363,7 +2366,7 @@ const buildLivingRoom: Builder = (b, f, L) => {
       c.font = `900 ${Math.round(11 * so)}px ${FONT}`;
       c.textAlign = 'center';
       c.textBaseline = 'middle';
-      c.fillText('BRICKS FALL AGAIN', 0, -34 * so, 112 * so);
+      c.fillText(t18('sign.news'), 0, -34 * so, 112 * so);
       c.fillStyle = 'rgba(0,0,0,0.3)';
       for (let i = 0; i < 6; i++) c.fillRect(-54 * so, -18 * so + i * 9 * so, i === 2 ? 40 * so : 108 * so, 3 * so);
       c.fillStyle = '#ccc';
@@ -2764,10 +2767,10 @@ const buildPark: Builder = (b, f, L) => {
   b.font = `900 ${Math.round(14 * tk)}px ${FONT}`;
   b.textAlign = 'center';
   b.textBaseline = 'middle';
-  b.fillText('TONIGHT: COUNTESS PURRSULA', 0, -6 * tk, 240 * tk);
+  b.fillText(t18('sign.tonight.1'), 0, -6 * tk, 240 * tk);
   b.font = `italic ${Math.round(10 * tk)}px ${FONT}`;
   b.fillStyle = '#fff';
-  b.fillText('and her Unbreakable Bricks!', 0, 10 * tk, 240 * tk);
+  b.fillText(t18('sign.tonight.2'), 0, 10 * tk, 240 * tk);
   b.restore();
 
   // corn dog stand (narrow: bottom middle, wide: right side inner)
@@ -2789,10 +2792,10 @@ const buildPark: Builder = (b, f, L) => {
   b.font = `900 ${Math.round(22 * sk2)}px ${FONT}`;
   b.textAlign = 'center';
   b.textBaseline = 'middle';
-  b.fillText('CORN DOGS*', sX, sY - 182 * sk2);
+  b.fillText(t18('sign.cornDogs'), sX, sY - 182 * sk2, 150 * sk2);
   b.font = `${Math.round(8 * sk2)}px ${FONT}`;
   b.fillStyle = '#fff';
-  b.fillText('*no dogs were harmed. Bruno checked.', sX, sY - 163 * sk2, 150 * sk2);
+  b.fillText(t18('sign.cornDogs.note'), sX, sY - 163 * sk2, 150 * sk2);
 
   // carousel (left, lower) – static canopy & base, horses animate
   const caX = L.narrow ? w * 0.22 : L.side * 0.5;
@@ -2867,8 +2870,8 @@ const buildPark: Builder = (b, f, L) => {
   b.font = `bold ${Math.round(11 * mk)}px ${FONT}`;
   b.textAlign = 'left';
   b.textBaseline = 'middle';
-  b.fillText('YOU MUST BE', mtX + 6 * mk, mtY - 176 * mk);
-  b.fillText('THIS TALL ➜', mtX + 6 * mk, mtY - 158 * mk);
+  b.fillText(t18('sign.tall.1'), mtX + 6 * mk, mtY - 176 * mk, 88 * mk);
+  b.fillText(t18('sign.tall.2'), mtX + 6 * mk, mtY - 158 * mk, 88 * mk);
 
   vignette(f, L, 0.5, '#05021a');
 
@@ -3434,10 +3437,10 @@ const buildBeach: Builder = (b, f, L) => {
   b.font = `900 ${Math.round(16 * lk)}px ${FONT}`;
   b.textAlign = 'center';
   b.textBaseline = 'middle';
-  b.fillText('LIFEGUARD', lgX, lgY - 236 * lk);
+  b.fillText(t18('sign.lifeguard'), lgX, lgY - 236 * lk, 114 * lk);
   b.fillStyle = '#333';
   b.font = `italic ${Math.round(9 * lk)}px ${FONT}`;
-  b.fillText('on duty (eventually)', lgX, lgY - 219 * lk);
+  b.fillText(t18('sign.lifeguard.note'), lgX, lgY - 219 * lk, 114 * lk);
 
   // sandcastle (right inner)
   const scX = L.narrow ? w * 0.6 : w - L.side * 0.92;
@@ -4002,11 +4005,11 @@ const buildWoods: Builder = (b, f, L) => {
   b.textAlign = 'center';
   b.textBaseline = 'middle';
   b.font = `900 ${Math.round(13 * sk)}px ${FONT}`;
-  b.fillText("PROF. HOOTSWORTH'S", 0, -20 * sk, 200 * sk);
+  b.fillText(t18('sign.lecture.1'), 0, -20 * sk, 200 * sk);
   b.font = `${Math.round(12 * sk)}px ${FONT}`;
-  b.fillText('Night Lecture: GRAVITY & YOU', 0, 0, 200 * sk);
+  b.fillText(t18('sign.lecture.2'), 0, 0, 200 * sk);
   b.font = `italic ${Math.round(10 * sk)}px ${FONT}`;
-  b.fillText('(attendance compulsory. whoo.)', 0, 18 * sk, 200 * sk);
+  b.fillText(t18('sign.lecture.3'), 0, 18 * sk, 200 * sk);
   b.fillStyle = '#888';
   circ(b, -100 * sk, -30 * sk, 3 * sk);
   b.fill();
@@ -4430,11 +4433,11 @@ const buildJungle: Builder = (b, f, L) => {
   b.textAlign = 'center';
   b.textBaseline = 'middle';
   b.font = `900 ${Math.round(14 * kk)}px ${FONT}`;
-  b.fillText('KONGO CORP.', 0, -16 * kk, 170 * kk);
+  b.fillText(t18('sign.kongo.1'), 0, -16 * kk, 170 * kk);
   b.font = `${Math.round(10 * kk)}px ${FONT}`;
-  b.fillText('PRIVATE BANANAS', 0, 2 * kk, 170 * kk);
+  b.fillText(t18('sign.kongo.2'), 0, 2 * kk, 170 * kk);
   b.font = `italic ${Math.round(9 * kk)}px ${FONT}`;
-  b.fillText('trespassers will be tickled', 0, 18 * kk, 170 * kk);
+  b.fillText(t18('sign.kongo.3'), 0, 18 * kk, 170 * kk);
   b.restore();
 
   // hammock between two trunks (bottom)
@@ -4695,7 +4698,7 @@ export function drawBackground(ctx: CanvasRenderingContext2D, scene: SceneId, w:
   res = Math.min(res, Math.sqrt(MAX_PIXELS[q] / (w * h)));
   res = Math.max(0.25, Math.round(res * 8) / 8);
   const baked = q === 0 || opts.reduceMotion;
-  const key = `${scene}|${w}|${h}|${res}|${q}|${baked ? 1 : 0}`;
+  const key = `${getLang()}|${scene}|${w}|${h}|${res}|${q}|${baked ? 1 : 0}`;
   let e = entries.find((x) => x.key === key);
   if (!e) {
     e = buildEntry(scene, w, h, res, q, baked, key);

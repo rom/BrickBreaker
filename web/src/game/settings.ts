@@ -1,4 +1,5 @@
 // Persistent settings, themes and the player profile (localStorage).
+import { detectLang, t } from '../i18n';
 import type { Difficulty, HeroId, Lang, RenderOptions, Theme, Variant, ViewMode } from './types';
 import { DIFFICULTIES, HEROES, VARIANTS } from './types';
 
@@ -124,7 +125,7 @@ export function effectiveTheme(s: Settings): Theme {
 
 export function defaultSettings(): Settings {
   return {
-    lang: 'en',
+    lang: detectLang(),
     view: '2d',
     difficulty: 'normal',
     variant: 'arkanoid',
@@ -221,7 +222,7 @@ export function keyLabel(code: string): string {
     ArrowRight: '→',
     ArrowUp: '↑',
     ArrowDown: '↓',
-    Space: 'Space',
+    Space: t('key.space'),
     Escape: 'Esc',
     Enter: 'Enter',
     ShiftLeft: 'L-Shift',

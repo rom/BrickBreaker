@@ -5,18 +5,16 @@ import { levelDef } from '../game/levels';
 import { LEVEL_COUNT, isBossLevel } from '../game/rules';
 import type { Settings } from '../game/settings';
 import { keyLabel } from '../game/settings';
-import type { Difficulty, GameState, HeroId, Lang, Variant, ViewMode } from '../game/types';
+import type { Difficulty, GameState, HeroId, Variant, ViewMode } from '../game/types';
 import { DIFFICULTIES, HEROES, VARIANTS } from '../game/types';
 import { fmtNumber, t } from '../i18n';
 import { computeLayout } from '../render/layout';
 import { drawPortrait } from '../render/characters';
 import { getCutscene } from '../render/cutscenes';
-import { ArtCanvas, LangFlags, Panel, useMenuNav } from './common';
+import { ArtCanvas, Panel, useMenuNav } from './common';
 
 // ------------------------------------------------------------------ title
 export function TitleScreen(props: {
-  lang: Lang;
-  onLang: (l: Lang) => void;
   onPlay: () => void;
   onDemo: () => void;
   onScores: () => void;
@@ -76,7 +74,6 @@ export function TitleScreen(props: {
         </div>
       </div>
       <div class="topbar">
-        <LangFlags lang={props.lang} onLang={props.onLang} />
         <button class="btn icon ghost" title={t('menu.fullscreen')} aria-label={t('menu.fullscreen')} onClick={props.onFullscreen}>
           ⛶
         </button>
@@ -189,7 +186,7 @@ export function SetupScreen(props: { initial: SetupChoice; maxLevel: number; onS
 }
 
 // ------------------------------------------------------------------ HUD
-export function Hud(props: { s: GameState; fps: number; settings: Settings; best: number; onPause: () => void; nowPlaying: string | null; exitHint: boolean }) {
+export function Hud(props: { s: GameState; fps: number; settings: Settings; best: number; onPause: () => void; nowPlaying: string | null; exitHint: boolean; covered: boolean }) {
   const { s } = props;
   const [vw, setVw] = useState({ w: window.innerWidth, h: window.innerHeight });
   useEffect(() => {
@@ -251,7 +248,7 @@ export function Hud(props: { s: GameState; fps: number; settings: Settings; best
   const annTop = L.oy + L.field.h * 0.4;
   const pauseSize = Math.max(40, Math.min(90, vw.h * 0.06));
   return (
-    <div class="hud">
+    <div class={`hud ${props.covered ? 'covered' : ''}`}>
       {L.landscape && L.left.w > 120 ? (
         <>
           <div class="hud-box" style={{ left: `${L.left.x}px`, top: `${L.left.y}px`, width: `${L.left.w}px` }}>

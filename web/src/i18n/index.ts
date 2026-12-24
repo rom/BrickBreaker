@@ -43,10 +43,15 @@ export function onLangChange(fn: () => void): () => void {
   return () => listeners.delete(fn);
 }
 
-/** Pick a language from the browser (sv for Swedish locales, else en). */
-export function detectLang(): Lang {
+/** The browser's first preferred language that the game has, if any. */
+export function browserLang(): Lang | undefined {
   const langs = typeof navigator !== 'undefined' ? navigator.languages ?? [navigator.language] : [];
-  return langs.some((l) => /^sv\b/i.test(l)) ? 'sv' : 'en';
+  return langs.map((l) => String(l).slice(0, 2).toLowerCase()).find((l): l is Lang => l === 'en' || l === 'sv');
+}
+
+/** Pick a language from the browser, else English. */
+export function detectLang(): Lang {
+  return browserLang() ?? 'en';
 }
 
 export function has(key: string, lang: Lang = current): boolean {

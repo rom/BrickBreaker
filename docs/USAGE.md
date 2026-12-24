@@ -16,7 +16,8 @@ Open the game in a browser (by default <http://127.0.0.1:8080/>, see
 * **Demo** – watch the computer play. The demo also starts by itself when
   the title screen has been idle for a while (configurable). Any key or tap
   ends it.
-* The **flags** in the top-right corner switch between English and Swedish.
+* The **flags** in the top-right corner switch between English and Swedish
+  (hidden during play).
 
 ## Controls
 

@@ -164,7 +164,7 @@ select {
 .topbar {
   position: absolute;
   top: calc(var(--u) * 1.2);
-  right: calc(var(--u) * 1.2);
+  right: calc(92px + env(safe-area-inset-right)); /* left of the language flags */
   display: flex;
   gap: calc(var(--u) * 0.8);
   align-items: center;
@@ -207,6 +207,39 @@ select {
   transform: scale(1.12) rotate(-3deg);
 }
 
+/* the outermost thing in the top right corner, above the panels */
+.lang-corner {
+  position: fixed;
+  top: calc(10px + env(safe-area-inset-top));
+  right: calc(10px + env(safe-area-inset-right));
+  z-index: 35;
+  display: flex;
+  gap: 6px;
+}
+.lang-corner .flag {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 0;
+  overflow: visible;
+  box-shadow: none;
+  transform: none;
+  opacity: 0.55;
+}
+.lang-corner .flag svg {
+  width: 28px;
+  height: 20px;
+  border-radius: 3px;
+}
+.lang-corner .flag:hover,
+.lang-corner .flag:focus-visible,
+.lang-corner .flag.on {
+  opacity: 1;
+}
+.lang-corner .flag.on svg {
+  outline: 2px solid #fff;
+}
 /* ---------------------------------------------------------------- title */
 .title-screen {
   position: absolute;
@@ -891,4 +924,20 @@ kbd {
   .attract {
     animation: none;
   }
+}
+/* panels that reach the corner start below the language flags */
+@media (max-aspect-ratio: 13/10) {
+  .screen {
+    padding-top: calc(50px + env(safe-area-inset-top));
+  }
+  .screen > .panel {
+    max-height: calc(100vh - 62px - env(safe-area-inset-top));
+  }
+}
+/* the HUD behind a panel leaves the corner to the language flags */
+.hud.covered .pause-btn {
+  visibility: hidden;
+}
+.hud.covered .hud-box.portrait {
+  max-width: calc(100vw - 100px);
 }

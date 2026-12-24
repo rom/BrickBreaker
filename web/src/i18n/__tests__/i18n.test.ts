@@ -4,7 +4,7 @@ import { ACTIONS, THEMES } from '../../game/settings';
 import { BOSSES, DIFFICULTIES, HEROES, POWERUPS, SCENES, VARIANTS } from '../../game/types';
 import { en } from '../en';
 import { sv } from '../sv';
-import { keys, t } from '../index';
+import { browserLang, keys, t } from '../index';
 
 describe('i18n', () => {
   it('English and Swedish have exactly the same keys', () => {
@@ -35,6 +35,26 @@ describe('i18n', () => {
       expect(en[k], k).toBeTruthy();
       expect(sv[k], k).toBeTruthy();
     }
+  });
+  it('every painted sign in the backgrounds has a text', () => {
+    const src = Object.values(import.meta.glob('../../render/backgrounds.ts', { eager: true, query: '?raw', import: 'default' }))[0] as string;
+    const ids = [...src.matchAll(/'(sign\.[\w.]+)'/g)].map((m) => m[1]);
+    const games = /GAME_NAMES = \[(.*?)\]/.exec(src)![1].match(/\w+/g)!.map((g) => `sign.game.${g}`);
+    expect(ids.length).toBeGreaterThan(20);
+    for (const k of [...ids, ...games]) expect(en, k).toHaveProperty([k]);
+  });
+  it('follows the browser language, first match wins', () => {
+    const real = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+    const pick = (...languages: string[]) => {
+      Object.defineProperty(globalThis, 'navigator', { value: { languages }, configurable: true });
+      return browserLang();
+    };
+    expect(pick('sv-SE', 'en')).toBe('sv');
+    expect(pick('en-GB', 'sv-SE')).toBe('en');
+    expect(pick('de', 'sv')).toBe('sv');
+    expect(pick('de')).toBeUndefined();
+    if (real) Object.defineProperty(globalThis, 'navigator', real);
+    else delete (globalThis as { navigator?: unknown }).navigator;
   });
   it('interpolates parameters and nested keys', () => {
     expect(t('hud.levelN', { n: 7 }, 'en')).toBe('Level 7');

@@ -1,22 +1,23 @@
 // Shared UI pieces: language flags, animated art canvases, menu navigation.
-import type { ComponentChildren } from 'preact';
-import { useEffect, useRef } from 'preact/hooks';
+import type { ComponentChildren, JSX } from 'preact';
+import { useEffect, useId, useRef } from 'preact/hooks';
 import type { Lang } from '../game/types';
-import { t } from '../i18n';
+import { LANGS, t } from '../i18n';
 
 export function FlagGB() {
+  const id = useId(); // the flag is on the page twice in Settings
   return (
-    <svg viewBox="0 0 60 30" aria-hidden="true">
-      <clipPath id="gbc">
+    <svg viewBox="0 0 60 30" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <clipPath id={`${id}c`}>
         <path d="M0,0 v30 h60 v-30 z" />
       </clipPath>
-      <clipPath id="gbt">
+      <clipPath id={`${id}t`}>
         <path d="M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z" />
       </clipPath>
-      <g clip-path="url(#gbc)">
+      <g clip-path={`url(#${id}c)`}>
         <path d="M0,0 v30 h60 v-30 z" fill="#012169" />
         <path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6" />
-        <path d="M0,0 L60,30 M60,0 L0,30" clip-path="url(#gbt)" stroke="#C8102E" stroke-width="4" />
+        <path d="M0,0 L60,30 M60,0 L0,30" clip-path={`url(#${id}t)`} stroke="#C8102E" stroke-width="4" />
         <path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10" />
         <path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6" />
       </g>
@@ -26,7 +27,7 @@ export function FlagGB() {
 
 export function FlagSE() {
   return (
-    <svg viewBox="0 0 16 10" aria-hidden="true">
+    <svg viewBox="0 0 16 10" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <rect width="16" height="10" fill="#006AA7" />
       <rect x="5" width="2" height="10" fill="#FECC00" />
       <rect y="4" width="16" height="2" fill="#FECC00" />
@@ -34,16 +35,29 @@ export function FlagSE() {
   );
 }
 
-export function LangFlags({ lang, onLang }: { lang: Lang; onLang: (l: Lang) => void }) {
+const FLAGS: Record<Lang, () => JSX.Element> = { en: FlagGB, sv: FlagSE };
+const stop = (e: Event) => e.stopPropagation();
+
+/** The language flags; `corner` puts them in the top right corner of the screen. */
+export function LangFlags({ lang, onLang, corner }: { lang: Lang; onLang: (l: Lang) => void; corner?: boolean }) {
   return (
-    <>
-      <button class={`flag ${lang === 'en' ? 'on' : ''}`} title="English" aria-label="English" aria-pressed={lang === 'en'} onClick={() => onLang('en')}>
-        <FlagGB />
-      </button>
-      <button class={`flag ${lang === 'sv' ? 'on' : ''}`} title="Svenska" aria-label="Svenska" aria-pressed={lang === 'sv'} onClick={() => onLang('sv')}>
-        <FlagSE />
-      </button>
-    </>
+    <div
+      class={corner ? 'lang-corner' : 'row'}
+      role="radiogroup"
+      aria-label="Language · Språk"
+      onPointerDown={corner ? stop : undefined}
+      onMouseDown={(e) => e.preventDefault() /* keep the focus where the game has it */}
+      onKeyDown={corner ? stop : undefined}
+    >
+      {LANGS.map(({ id, name }) => {
+        const Flag = FLAGS[id];
+        return (
+          <button type="button" role="radio" class={`flag ${lang === id ? 'on' : ''}`} lang={id} title={name} aria-label={name} aria-checked={lang === id} onClick={() => onLang(id)}>
+            <Flag />
+          </button>
+        );
+      })}
+    </div>
   );
 }
 

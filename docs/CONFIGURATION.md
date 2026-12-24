@@ -106,7 +106,7 @@ Served by `GET /api/config`. Players can change these in the game.
 
 | Flag | Environment variable | Key | Default | Description |
 |------|----------------------|-----|---------|-------------|
-| `-default-language` | `BRICKBREAKER_DEFAULT_LANGUAGE` | `game.defaultLanguage` | `en` | `en` or `sv`. |
+| `-default-language` | `BRICKBREAKER_DEFAULT_LANGUAGE` | `game.defaultLanguage` | `en` | `en` or `sv`, for browsers that prefer neither. |
 | `-default-difficulty` | `BRICKBREAKER_DEFAULT_DIFFICULTY` | `game.defaultDifficulty` | `normal` | `superEasy`, `easy`, `normal`, `hard`, `superHard` or `insane`. |
 | `-default-variant` | `BRICKBREAKER_DEFAULT_VARIANT` | `game.defaultVariant` | `arkanoid` | `arkanoid`, `classic`, `progressive`, `cavity`, `double`, `timeAttack`, `zen` or `survival`. |
 | `-default-view` | `BRICKBREAKER_DEFAULT_VIEW` | `game.defaultView` | `2d` | `2d` or `3d`. |

@@ -8,11 +8,12 @@ import type { Action, Profile, Settings } from '../game/settings';
 import { defaultSettings, loadProfile, loadSettings, resetProfile, saveProfile, saveSettings } from '../game/settings';
 import type { BossId, GameState, HeroId, Lang } from '../game/types';
 import { DIFFICULTIES, HEROES, VARIANTS } from '../game/types';
-import { detectLang, onLangChange, setLang, t } from '../i18n';
+import { browserLang, detectLang, onLangChange, setLang, t } from '../i18n';
 import type { ServerConfig } from '../net/api';
 import { fetchConfig, qualifies, submitScore } from '../net/api';
 import { canQuit, framed, quitToLauncher } from '../net/arcade';
 import { GameController } from './controller';
+import { LangFlags } from './common';
 import { HelpPanel, ScoresPanel, SettingsPanel } from './panels';
 import type { SetupChoice } from './screens';
 import { CutscenePlayer, EndPanel, Hud, LevelClearPanel, PausePanel, SetupScreen, TitleScreen } from './screens';
@@ -107,7 +108,7 @@ export function App() {
       setConfig(c);
       if (!localStorage.getItem('brickbreaker.settings.v1')) {
         const s = { ...settingsRef.current };
-        if (c.defaultLanguage && !params.get('lang') && detectLang() === 'en') s.lang = c.defaultLanguage;
+        if (c.defaultLanguage && !params.get('lang') && !browserLang()) s.lang = c.defaultLanguage;
         if (c.defaultDifficulty) s.difficulty = c.defaultDifficulty;
         if (c.defaultVariant) s.variant = c.defaultVariant;
         if (c.defaultView) s.view = c.defaultView;
@@ -445,12 +446,11 @@ export function App() {
     <div class="app">
       <div class="stage" ref={stageRef} />
       {screen === 'game' && gs && !cut && (
-        <Hud s={gs} fps={hud!.fps} settings={settings} best={profile.bestScore} onPause={togglePause} nowPlaying={nowPlaying} exitHint={exitHint} />
+        <Hud s={gs} fps={hud!.fps} settings={settings} best={profile.bestScore} onPause={togglePause} nowPlaying={nowPlaying} exitHint={exitHint} covered={!!overlay} />
       )}
+      {!cut && (screen !== 'game' || overlay) && <LangFlags corner lang={settings.lang} onLang={changeLang} />}
       {screen === 'title' && !cut && (
         <TitleScreen
-          lang={settings.lang}
-          onLang={changeLang}
           onPlay={() => {
             audio.unlock();
             audio.sfx('menuSelect');

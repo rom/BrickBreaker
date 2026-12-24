@@ -9,6 +9,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { CAPSULE_COLOR, CAPSULE_LETTER } from '../game/capsules';
 import type { Boss, BrickKind, GameState, Paddle, Particle, Pose, PowerUpKind, Projectile, RenderOptions, Renderer, SceneId, Theme } from '../game/types';
 import { BRICK_H, BRICK_W, FIELD_H, FIELD_W, POWERUPS } from '../game/types';
+import { getLang } from '../i18n';
 import { drawBackground, sceneInfo, type SceneInfo } from './backgrounds';
 import { characterHeight, drawCharacter } from './characters';
 import { FRAME, computeLayout } from './layout';
@@ -244,6 +245,7 @@ export class Renderer3D implements Renderer {
   private bgTex: THREE.CanvasTexture;
   private bgMesh: THREE.Mesh;
   private bgLast = -1;
+  private bgLang = '';
 
   // lights
   private hemi: THREE.HemisphereLight;
@@ -1062,8 +1064,9 @@ export class Renderer3D implements Renderer {
   private updateBackdrop(s: GameState, time: number, o: RenderOptions, energy: number): void {
     const q = QUALITY[o.quality];
     const reduce = o.reduceMotion;
-    if (this.bgLast < 0 || (!reduce && time - this.bgLast >= 1 / q.bgFps)) {
+    if (this.bgLast < 0 || this.bgLang !== getLang() || (!reduce && time - this.bgLast >= 1 / q.bgFps)) {
       this.bgLast = time;
+      this.bgLang = getLang();
       drawBackground(this.bgCtx, s.scene, this.bgCanvas.width, this.bgCanvas.height, reduce ? 0 : time, { quality: o.quality, reduceMotion: reduce, energy });
       this.bgTex.needsUpdate = true;
     }
